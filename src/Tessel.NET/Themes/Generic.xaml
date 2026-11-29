@@ -24,6 +24,7 @@
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Tools.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Code.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Terminal.xaml" />
+        <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/CodeEditor.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Chart.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Media.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Timeline.xaml" />

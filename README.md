@@ -32,7 +32,7 @@ dotnet add package Tessel.NET
 or add it to the project file:
 
 ```xml
-<PackageReference Include="Tessel.NET" Version="1.4.0" />
+<PackageReference Include="Tessel.NET" Version="1.5.0" />
 ```
 
 (To work with the source instead, reference `src/Tessel.NET/Tessel.NET.csproj`.) Then merge the theme into `App.xaml`:
@@ -265,6 +265,37 @@ void OnCommand(object? sender, TerminalCommandEventArgs e)
     if (e.Name == "hello") Shell.WriteSuccess($"Hello {e.Arguments}!");
     else Shell.WriteError($"'{e.Name}' is not a known command.");
 }
+```
+
+### Code editor
+
+```xml
+<tessel:CodeEditor Syntax="csharp" Text="{Binding Source, Mode=TwoWay}" ShowMinimap="True" Rulers="100" ShowStatusBar="True" />
+```
+
+```csharp
+editor.ToggleBreakpoint(12);                                          // red dot in the gutter, follows its line when the text is edited
+editor.SetExecutionLine(12);                                          // debugger arrow and highlighted line
+editor.AddDiagnostic(7, 9, 6, DiagnosticSeverity.Error, "CS0103: The name 'result' does not exist");   // squiggle, gutter icon, tooltip
+editor.FoldAll();   editor.UnfoldAll();   editor.ShowFind(replace: true);   editor.GoToLine(120);
+editor.CompletionProvider = new MyCompletionProvider();               // ICompletionProvider: your own suggestions
+editor.LoadFile(path);   editor.SaveFile(path);                       // keeps the line endings, marks the changed lines as saved
+```
+
+The editor draws everything itself (no dependencies) and needs a monospaced font (the default is Cascadia Mono / Consolas).
+
+### Macros in the code editor
+
+```csharp
+editor.StartMacroRecording();                       // or Ctrl+Shift+R: type, move, run commands, use the find panel
+var macro = editor.StopMacroRecording()!;           // an EditorMacro: macro.Steps, macro.ToJson()
+editor.PlayMacro(macro, repeat: 10);                // one undo step
+editor.PlayMacro(macro, untilFailure: true);        // until a search finds nothing or the last line is reached
+
+var comment = new EditorMacro("Comment and go down").Command("ToggleLineComment").Command("LineDown");
+editor.Macros.Add(comment);
+editor.PlayMacro("Comment and go down", untilFailure: true);
+editor.CustomCommands["Shout"] = ed => { ed.InsertText("!"); return true; };   // usable in macros: ExecuteCommand("Shout")
 ```
 
 ### Charts and code highlighting
