@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-14
+
+Adds the `CodeEditor`: a complete code editor with a gutter, icons, a minimap, code folding, find and replace, diagnostics and completion. It is drawn by the control itself and has no dependencies. Backward compatible: applications that merge `ThemeResources` need no changes.
+
+### Added
+
+#### New custom control
+
+| Control | Description |
+| --- | --- |
+| `CodeEditor` | An editor for source code on top of the existing highlighter (21 languages, `Syntax` takes a name, alias or extension, or `auto`). **Gutter**: line numbers (`ShowLineNumbers`), an icon column (`ShowGutterIcons`) for breakpoints, bookmarks, the debugger arrow and problem icons, fold buttons (`ShowFolding`), and colored bars for lines changed since the last save (`MarkSaved`). **Minimap** (`ShowMinimap`, `MinimapWidth`): a colored sketch of the whole text with a slider (drag it or click to scroll) and marks for problems, breakpoints and find matches. **Folding**: regions by brackets, indentation (Python, YAML), tags (XML, HTML), block comments and `#region`; folded lines show a `...` chip, `FoldAll`, `UnfoldAll`, `FoldLevel`, `Fold`, `Unfold`, `ToggleFold`, and the state follows the text while it is edited. **Editing**: undo and redo that restore the caret and selection (a typed word is one step), auto indent (one more after an opening bracket or a Python colon, split braces on Enter, closing brace moves left), auto close of brackets and quotes with type-over and wrapping of a selection, smart Backspace and Tab, indent and outdent of whole lines, line and block comment toggling, move and copy lines, delete, join and select lines, trim trailing whitespace, convert case and indentation, copy and cut of the whole line when nothing is selected, `IsOverwriteMode`, `IsReadOnly`, bracket matching with a highlight and a jump (`GoToMatchingBracket`). **View**: `WordWrap` with hanging indent, indent guides, `Rulers`, `ShowWhitespace`, current line highlight, `ScrollBeyondLastLine`, zoom with Ctrl+wheel, and an optional status bar (`ShowStatusBar`) with line, column, selection, language, tab size and line ending. **Find and replace** (Ctrl+F / Ctrl+H): case, whole word and regular expressions with `$1` groups, all matches highlighted, replace all as one undo step, plus **Go to line** (Ctrl+G, `line:column`). **Diagnostics**: `Diagnostics` takes `EditorDiagnostic`s (error, warning, info, hint) that get a squiggle, a gutter icon and a tooltip and follow the text. **Completion**: a list while typing a word or after a trigger character (Ctrl+Space always) filtered by fuzzy matching, with kind icons, documentation and snippets (`$0` marks the caret); `CompletionProvider` takes your own `ICompletionProvider`, the default `WordCompletionProvider` suggests the keywords of the language and the words of the text. All colors can be changed through brush properties and follow the light and dark theme. |
+
+#### Editor API
+
+- `Document` (`TextDocument`: a gap buffer with a line index, `Changed`, `Insert`, `Remove`, `Replace`, undo groups) is the text; `Text` binds two-way, `LoadFile` and `SaveFile` keep the line endings, and `IsModified` and `MarkSaved` follow the last save.
+- Positions: lines and columns start at 1, offsets at 0. `CaretOffset`, `CaretLine`, `CaretColumn`, `Select`, `SelectRange`, `SelectedText`, `GoToLine`, `ScrollToLine`, `ScrollToCaret`, `FindMatchingBracket`.
+- Gutter: `GutterMarkers` (`GutterMarker`: breakpoint, bookmark, execution point or your own icon), `ToggleBreakpoint`, `ToggleBookmark`, `GoToBookmark`, `SetExecutionLine`, `Breakpoints`, `BreakpointsChanged`, `GutterClicked`.
+- Search: `Find`, `FindNext`, `FindPrevious`, `ReplaceCurrent`, `ReplaceAll`, `ShowFind`, `HideFind`, `FindText`, `ReplaceText`, `FindMatchCase`, `FindWholeWord`, `FindUseRegex`.
+- Events: `TextChanged`, `CaretPositionChanged`.
+- Keyboard: the usual shortcuts of Visual Studio Code (see the Gallery page), including the Ctrl+K chords, which also work on layouts where AltGr is needed for brackets.
+
+#### Gallery
+
+- New **Code editor** page: the editor with six samples, switches for every option, buttons for folding, find, replace, go to line, breakpoints, the debugger arrow, a small linter that fills the problem list, and a completion provider with snippets and members after a dot.
+
+### Changed
+
+- The assembly and package version is now `1.5.0` (`Directory.Build.props`).
+
+### Fixed
+
+- No bug fixes to features of 1.4.0 in this release.
+
+### Known limits
+
+- The editor needs a monospaced font and has one caret (no multiple carets or column selection). Text input from an input method (IME) is inserted when it is committed, without the composition shown in the text.
+- Highlighting and folding are turned off for texts over 1.5 million characters (`CodeEditor.MaxHighlightLength`); they are computed in the background, so a very large text is colored a moment after it was changed.
+
 ## [1.4.0] - 2026-11-14
 
 Adds the `Chart` control, the `Terminal` control, syntax highlighting with automatic detection of code, and the media controls `ImageViewer`, `VideoPlayer` and `MusicPlayer`. Backward compatible: applications that merge `ThemeResources` need no changes.
@@ -333,7 +371,8 @@ Button style variants: `Tessel.Button.Accent`, `Tessel.Button.Outline`, `Tessel.
 
 - Windows only. The library depends on WPF and the Segoe Fluent Icons / Segoe MDL2 Assets fonts. On Windows 10, glyphs fall back to Segoe MDL2 Assets.
 
-[Unreleased]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.1.0...v1.2.0
