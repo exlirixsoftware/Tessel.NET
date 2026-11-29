@@ -32,7 +32,7 @@ dotnet add package Tessel.NET
 or add it to the project file:
 
 ```xml
-<PackageReference Include="Tessel.NET" Version="1.3.0" />
+<PackageReference Include="Tessel.NET" Version="1.4.0" />
 ```
 
 (To work with the source instead, reference `src/Tessel.NET/Tessel.NET.csproj`.) Then merge the theme into `App.xaml`:
@@ -238,6 +238,54 @@ if (await save.ShowAsync()) File.WriteAllBytes(save.FileName!, bytes);
 Both dialogs have a search box (searches the open folder and its subfolders) and a Details / Thumbnails switch; set `ViewMode = FileBrowserView.Thumbnails` to start with image previews.
 
 `FileBrowser` is the control behind them and can be used on its own: `<tessel:FileBrowser CurrentDirectory="C:\Projects" Multiselect="True" />`.
+
+### Media: images, video and music
+
+```xml
+<tessel:ImageViewer Source="C:\Photos\holiday.jpg" />                     <!-- or add several to Images for a gallery -->
+<tessel:VideoPlayer Source="C:\Videos\clip.mp4" AutoPlay="True" Title="Clip" />
+<tessel:MusicPlayer x:Name="Player" />
+```
+
+```csharp
+Viewer.Images.Add(@"C:\Photos\a.jpg");  Viewer.Images.Add(@"C:\Photos\b.jpg");   // thumbnails, arrows, slideshow
+Player.AddFolder(@"C:\Music");  Player.IsShuffle = true;  Player.Repeat = RepeatMode.All;  Player.Play();
+Player.TrackChanged += (_, _) => Title = Player.CurrentTrack?.DisplayName ?? "";
+```
+
+### Terminal
+
+```xml
+<tessel:Terminal x:Name="Shell" Prompt="PS> " CommandSubmitted="OnCommand" />
+```
+
+```csharp
+void OnCommand(object? sender, TerminalCommandEventArgs e)
+{
+    if (e.Name == "hello") Shell.WriteSuccess($"Hello {e.Arguments}!");
+    else Shell.WriteError($"'{e.Name}' is not a known command.");
+}
+```
+
+### Charts and code highlighting
+
+```xml
+<tessel:Chart Kind="Bar" Title="Revenue" Categories="{Binding Quarters}" ValueFormat="N0">
+    <tessel:ChartSeries Name="2025" Values="{Binding Revenue2025}" />
+    <tessel:ChartSeries Name="Target" Kind="Line" Values="{Binding Targets}" />
+</tessel:Chart>
+
+<tessel:CodeBlock Syntax="csharp" Code="{Binding Snippet}" ShowLineNumbers="True" />   <!-- Syntax="auto" detects the language -->
+<tessel:SmartTextBlock Text="{Binding Answer}" />                                      <!-- code in the text is found and highlighted -->
+```
+
+```csharp
+var result = CodeDetector.Detect(text);                  // result.Language, result.Confidence, result.IsCode
+IReadOnlyList<TextSegment> parts = CodeDetector.Split(message);   // prose and code (fenced or not) with the language of each
+var tokens = CodeLanguages.Find("python")!.Tokenize(code);        // your own renderer
+```
+
+Highlighting covers C#, Java, JavaScript, TypeScript, Python, C, C++, Go, Rust, Kotlin, Swift, PHP, Ruby, SQL, HTML, XML/XAML, CSS, JSON, YAML, Bash and PowerShell.
 
 ### Dashboards, inputs and editor shell
 
