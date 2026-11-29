@@ -1,0 +1,57 @@
+<UserControl x:Class="Tessel.Gallery.Pages.MediaPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Media" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="A photo viewer with zoom, pan, rotate and a gallery, a video player with full screen and auto-hiding controls, and a music player with a playlist, shuffle and repeat." />
+
+            <tessel:Card Header="ImageViewer" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="Mouse wheel zooms around the pointer, drag to pan, double-click switches between fit and 100%. R rotates, H flips, arrows and Home/End step through the gallery, Space starts a slideshow." />
+                    <tessel:ImageViewer x:Name="Viewer" Height="470" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Margin="0,0,8,0" Click="OnAddPictures" Content="Add pictures..." />
+                        <Button Margin="0,0,8,0" Click="OnResetPictures" Content="Sample pictures" />
+                        <tessel:ToggleSwitch Margin="8,0,0,0" Checked="OnWheelMode" Content="Wheel changes the picture" Unchecked="OnWheelMode" />
+                    </WrapPanel>
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="VideoPlayer" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="Click the picture to play or pause, double-click (or F) for full screen. Space, Left/Right (5 s), J/L (10 s), Up/Down (volume), M (mute), 0 to 9 (jump) work too. The controls hide while the video plays." />
+                    <tessel:VideoPlayer x:Name="Video" Height="400" AutoPlay="False" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Margin="0,0,8,0" Click="OnOpenVideo" Content="Open a video..." Style="{StaticResource Tessel.Button.Accent}" />
+                        <Button x:Name="SampleVideoButton" Margin="0,0,8,0" Click="OnSampleVideo" Content="Windows sample video" />
+                        <Button Margin="0,0,8,0" Click="OnSnapshot" Content="Take a picture" />
+                        <tessel:ToggleSwitch Margin="8,0,16,0" Content="Loop" IsChecked="{Binding IsLooping, ElementName=Video, Mode=TwoWay}" />
+                        <tessel:ToggleSwitch Content="Play at once" IsChecked="{Binding AutoPlay, ElementName=Video, Mode=TwoWay}" />
+                    </WrapPanel>
+                    <TextBlock x:Name="VideoInfo" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" Text="Open a video or audio file, or try the sample." />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="MusicPlayer" Style="{StaticResource Section}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="260" />
+                    </Grid.ColumnDefinitions>
+                    <tessel:MusicPlayer x:Name="Music" Height="500" />
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                        <TextBlock Margin="0,0,0,8" Style="{StaticResource Tessel.Text.BodyStrong}" Text="Try it" />
+                        <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="The tracks are tones made on the fly. Double-click a track to play it; click the shuffle and repeat buttons; Space, Left/Right (5 s), Ctrl+Left/Right (previous/next track)." TextWrapping="Wrap" />
+                        <Button Margin="0,0,0,8" HorizontalAlignment="Left" Click="OnAddMusic" Content="Add music files..." />
+                        <Button Margin="0,0,0,8" HorizontalAlignment="Left" Click="OnAddFolder" Content="Add a folder..." />
+                        <Button Margin="0,0,0,8" HorizontalAlignment="Left" Click="OnSampleMusic" Content="Sample tracks" />
+                        <Button Margin="0,0,0,16" HorizontalAlignment="Left" Click="OnClearMusic" Content="Clear the playlist" />
+                        <TextBlock x:Name="MusicInfo" Style="{StaticResource Tessel.Text.Caption}" Text="Nothing playing" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

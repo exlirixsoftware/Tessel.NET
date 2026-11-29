@@ -1,0 +1,75 @@
+<UserControl x:Class="Tessel.Gallery.Pages.ChartsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Charts &amp; code" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="Line, area, column, stacked, scatter, pie and donut charts with a legend, tooltips and animation, and syntax highlighting for 21 programming languages with automatic detection of code in a text." />
+
+            <tessel:Card Header="Chart" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="Hover for a tooltip, click a name in the legend to hide a series, click a column, point or slice (see the line below the charts)." />
+                    <UniformGrid Columns="2">
+                        <tessel:Chart x:Name="LineChart" Height="300" Margin="0,0,8,16" Title="Visitors per day" IsSmooth="True" Kind="Area" PointClicked="OnChartClicked" XTitle="Day" />
+                        <tessel:Chart x:Name="BarChart" Height="300" Margin="8,0,0,16" Title="Revenue by quarter" Kind="Bar" PointClicked="OnChartClicked" ShowValueLabels="True" ValueFormat="N0" />
+                        <tessel:Chart x:Name="StackChart" Height="300" Margin="0,0,8,16" Title="Support tickets" Kind="StackedBar" PointClicked="OnChartClicked" />
+                        <tessel:Chart x:Name="MixedChart" Height="300" Margin="8,0,0,16" Title="Sales and target" Kind="Bar" PointClicked="OnChartClicked" />
+                        <tessel:Chart x:Name="DonutChart" Height="300" Margin="0,0,8,0" Title="Traffic sources" Kind="Donut" LegendPosition="Right" PointClicked="OnChartClicked" ShowValueLabels="True" CenterText="100%" />
+                        <tessel:Chart x:Name="ScatterChart" Height="300" Margin="8,0,0,0" Title="Height and weight" Kind="Scatter" PointClicked="OnChartClicked" XTitle="Height (cm)" YTitle="Weight (kg)" />
+                    </UniformGrid>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Margin="0,0,8,0" Click="OnRandomData" Content="New random data" />
+                        <tessel:SegmentedControl x:Name="KindPicker" SelectedIndex="0" SelectionChanged="OnKindChanged">
+                            <tessel:SegmentedItem Content="Area" />
+                            <tessel:SegmentedItem Content="Line" />
+                            <tessel:SegmentedItem Content="Bar" />
+                        </tessel:SegmentedControl>
+                    </WrapPanel>
+                    <TextBlock x:Name="ChartInfo" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" Text="Nothing clicked yet" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="CodeBlock" Style="{StaticResource Section}">
+                <StackPanel>
+                    <WrapPanel Margin="0,0,0,12">
+                        <ComboBox x:Name="LanguagePicker" Width="190" Margin="0,0,16,8" tessel:ControlHelper.Header="Language" SelectionChanged="OnLanguageChanged" />
+                        <tessel:ToggleSwitch x:Name="AutoSwitch" Margin="0,18,16,8" Content="Detect the language" IsChecked="False" Checked="OnCodeOptions" Unchecked="OnCodeOptions" />
+                        <tessel:ToggleSwitch x:Name="LinesSwitch" Margin="0,18,16,8" Content="Line numbers" IsChecked="True" Checked="OnCodeOptions" Unchecked="OnCodeOptions" />
+                        <tessel:ToggleSwitch x:Name="WrapSwitch" Margin="0,18,0,8" Content="Wrap lines" Checked="OnCodeOptions" Unchecked="OnCodeOptions" />
+                    </WrapPanel>
+                    <tessel:CodeBlock x:Name="Block" MaxHeight="360" ShowLineNumbers="True" />
+                    <TextBlock x:Name="DetectInfo" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="SmartTextBlock: code inside a text" Style="{StaticResource Section}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Margin="0,0,0,6" Style="{StaticResource Tessel.Text.BodyStrong}" Text="Text (edit it)" />
+                        <TextBox x:Name="Source" Height="420" AcceptsReturn="True" FontFamily="{DynamicResource Tessel.MonoFontFamily}" FontSize="12.5" TextChanged="OnSourceChanged" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                        <tessel:ToggleSwitch x:Name="DetectSwitch" Margin="0,10,0,0" Content="Find code without fences" IsChecked="True" Checked="OnSourceChanged" Unchecked="OnSourceChanged" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                        <TextBlock Margin="0,0,0,6" Style="{StaticResource Tessel.Text.BodyStrong}" Text="Result" />
+                        <ScrollViewer Height="420" VerticalScrollBarVisibility="Auto">
+                            <tessel:SmartTextBlock x:Name="Smart" Margin="0,0,10,0" />
+                        </ScrollViewer>
+                        <TextBlock x:Name="SegmentInfo" Margin="0,10,0,0" Style="{StaticResource Tessel.Text.Caption}" />
+                    </StackPanel>
+                </Grid>
+            </tessel:Card>
+
+            <tessel:Card Header="Terminal" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="Type a command (try help). Up and Down recall earlier commands, Ctrl+L clears the screen, Ctrl+C cancels the line. The application answers each command; the control only shows the output." />
+                    <tessel:Terminal x:Name="Shell" Height="300" Prompt="tessel&gt; " CommandSubmitted="OnShellCommand" Interrupted="OnShellInterrupted" />
+                </StackPanel>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

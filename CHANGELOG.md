@@ -7,7 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+## [1.4.0] - 2026-11-14
+
+Adds the `Chart` control, the `Terminal` control, syntax highlighting with automatic detection of code, and the media controls `ImageViewer`, `VideoPlayer` and `MusicPlayer`. Backward compatible: applications that merge `ThemeResources` need no changes.
+
+### Added
+
+#### New custom controls
+
+| Control | Description |
+| --- | --- |
+| `Terminal` | A console-style control: a scrolling, selectable output and a prompt line. It runs nothing itself; handle `CommandSubmitted` (`Command`, `Name`, `Arguments`) and answer with `Write`, `WriteLine`, `WriteInfo`, `WriteSuccess`, `WriteWarning` and `WriteError` (callable from any thread). Up and Down recall the `History` (`MaxHistory`), Ctrl+L clears, Ctrl+C with no selection cancels the line and raises `Interrupted`, and basic ANSI colors (`ESC[31m`, bold, 24-bit `ESC[38;2;r;g;bm`, `ESC[0m`) are shown. `Prompt`, `PromptBrush`, `InfoBrush`, `SuccessBrush`, `WarningBrush`, `ErrorBrush` (they follow the theme), `MaxLines`, `EchoCommands`, `AutoScroll`, `IsInputEnabled` (hides the prompt while a command runs), `Submit`, `Clear`, `GetText`, `InputText` and `FocusInput`. |
+| `Chart` / `ChartSeries` | Charts for dashboards and reports: `Line`, `Area`, `Bar` (side by side), `StackedBar`, `Scatter`, `Pie` and `Donut`. Give it `Series` (each with `Values`, or `Points` for a scatter plot) and the `Categories` of the horizontal axis. A series can have its own `Kind`, `Brush` (theme resources work) and `IsVisible`, so columns, a line and an area can share one chart. Nice axes (steps of 1, 2 or 5 times a power of ten, or your own `Minimum`/`Maximum`), a grid, axis titles, a legend at the top, bottom or right (clicking a name hides that series or slice), tooltips with the values of every series at the pointer, value labels, smooth lines, markers, `BarGap`, the `InnerRadius` and `CenterText` of a donut, a palette of eight colors (`Palette` to change it), an entrance animation (`AnimationDuration`) and `PointClicked` (series, index, value, category). Gaps in the data (`null`, `NaN`) break the line, and an observable collection of values redraws the chart as it changes. |
+| `CodeBlock` | Shows source code with syntax highlighting: keywords, types, functions, strings, numbers, comments, constants, attributes, tags and properties in the colors of a light or a dark palette that follows the theme (`CodeColors.Light`, `CodeColors.Dark`, or your own through `Colors`). `Syntax` takes a language name, alias or file extension (`csharp`, `C#`, `js`, `.py`), or `auto` to detect it from the code; `ResolvedLanguage` tells what was used. The code is selectable, has a header with the language and a Copy button (`CopyToClipboard`, `Copied`), optional `ShowLineNumbers` (`FirstLineNumber`), `WordWrap`, `TabSize` and scrolls when `MaxHeight` is set. |
+| `SmartTextBlock` | A text block that finds the code in a text and shows it as highlighted code blocks between the paragraphs: fenced blocks (three backticks or tildes, with an optional language), and with `DetectCode` also paragraphs that look like code and blocks indented by four spaces. The language of every block is detected, `` `inline code` `` in the prose is monospaced, and the text can be selected. `Segments` lists the parts; `ShowCodeHeader`, `ShowLineNumbers`, `CodeMaxHeight` and `Colors` are passed to the code blocks. For chat messages, answers, documentation and logs. |
+| `ImageViewer` | A photo viewer. Zoom with the mouse wheel around the pointer (or `ZoomIn`/`ZoomOut`/`ZoomBy`, `Zoom`, `MinZoom`, `MaxZoom`), drag to pan (the picture cannot leave the window), double-click to switch between fit and 100%. `FitMode` is `Fit`, `Fill`, `ActualSize` or `Custom` (`ScaleUpToFit` enlarges small pictures). Rotate left and right (`Rotation`), flip (`IsFlipped`) and `Reset`. `Source` is a file path, `Uri` or `ImageSource`; put several into `Images` for a gallery with `SelectedIndex`, a strip of thumbnails, next/previous (the arrow keys, Home/End, or the wheel with `WheelBehavior`) and a slideshow (`SlideshowInterval`, Space). A toolbar, an info line (size, zoom, position in the gallery) and copy to the clipboard are included; `ImageFailed` reports files that cannot be loaded. |
+| `VideoPlayer` | A video (or audio) player on top of the Windows media engine: mp4, wmv, avi, mov, mkv and whatever else Windows plays. Play and pause by clicking the picture, a big play button, a seek bar, volume and mute, speed (0.5 to 2, `SpeedRatio`), a buffering indicator, `Position`, `Duration`, `State`, `HasVideo`, `VideoSize`, `Stretch`, `IsLooping` and `AutoPlay`. Full screen by double-click or F (`IsFullScreen`: the player is moved into a window and put back where it was). The controls and the title hide while the video plays and the mouse rests (`AutoHideDelay`, `ControlsVisible`). Keyboard: Space or K, Left/Right (5 s, Shift 30 s), J/L (10 s), Up/Down (volume), M, F, Esc, 0 to 9 (jump to 0% to 90%), comma and period (one frame while paused). `CaptureFrame()` takes a picture of the current frame; `MediaOpened`, `MediaEnded` and `MediaFailed` (with the reason in `Error`). |
+| `MusicPlayer` / `MediaTrack` | A music player with a playlist: play, pause, previous and next, a seek bar, volume and mute, speed, the cover and the title and artist of the track, and the list (double-click a track). `Tracks` hold `MediaTrack`s (`Title`, `Artist`, `Album`, `Artwork`, `Duration`, `Source`); `AddFile`, `AddFiles` and `AddFolder` make them from files (a name like `03 - Artist - Title.mp3` becomes artist and title). `IsShuffle` plays every track once in a random order (the track you choose starts the shuffle), `Repeat` is `None`, `All` or `One`, a track that cannot be played raises `MediaFailed` and the player goes on (and gives up when none can be played), `TrackChanged`, `PlaylistEnded`, `CurrentTrack`, `CurrentIndex`, `PlayOrder`. Previous restarts a track that has played for more than three seconds. Keyboard: Space, Left/Right (5 s), Ctrl+Left/Right (previous and next track), Up/Down, M, S. |
+
+#### Shared media API
+
+- `MediaPlayerBase` is what `VideoPlayer` and `MusicPlayer` have in common: `Play`, `Pause`, `Stop`, `TogglePlayback`, `Seek`, `SeekBy`, `Position`, `Duration`, `State` (`PlaybackState`), `Volume`, `IsMuted`, `SpeedRatio`, `PositionText`, `DurationText` and `StateChanged`.
+- `PlaybackQueue` is the order logic of a player on its own (next, previous, shuffle, repeat) for any list; `MediaTime.Format` formats times (`3:07`, `1:02:03`); `MediaTrack.IsAudioFile`, `IsVideoFile` and `IsMediaFile` tell which files a player can open.
+
+#### Code detection and highlighting API
+
+- `CodeLanguages.All` lists the 21 languages with highlighting: **C#, Java, JavaScript, TypeScript, Python, C, C++, Go, Rust, Kotlin, Swift, PHP, Ruby, SQL, HTML, XML (XAML, SVG, csproj), CSS, JSON, YAML, Bash and PowerShell**. `CodeLanguages.Find("c#")` finds a language by name, alias or extension, `FromFileName` by file name, and `CodeLanguage.Tokenize(code)` splits code into `CodeToken`s (start, length, `CodeTokenKind`) for your own renderer.
+- `CodeDetector.Detect(text)` returns the most likely language, a `Confidence` and a `CodeScore` (how much the text looks like code rather than sentences); `LooksLikeCode(text)` answers yes or no and `Score(text)` gives the evidence for every language. It looks for the telltale constructs of each language (`using System;`, `def f(x):`, `fn main()`, `SELECT ... FROM`, `<?php`, `#!/bin/bash`...), at the characters and line endings, and at whether the lines read like sentences.
+- `CodeDetector.Split(text)` splits a text into prose and code segments (`TextSegment`: kind, text, language, whether it was fenced); unfenced detection can be turned off.
+
+#### Gallery
+
+- New **Media** page: a photo viewer with five generated pictures (and a button for your own), a video player with a button for any file and for the Windows sample video (and a button that takes a picture of the current frame into the viewer), and a music player with five tones made on the fly (and buttons for your own files and folders).
+- New **Charts & code** page: six kinds of charts with live data and a click readout, a `CodeBlock` with a sample in every language (and a switch to detect the language), and an editable text with a live `SmartTextBlock` that finds a fenced Python block, an unfenced C# paragraph, SQL and an indented YAML block. A **Terminal** card at the end of the page answers a few commands (`help`, `echo`, `date`, `colors`, `theme`, `clear`).
+
+### Changed
+
+- The assembly and package version is now `1.4.0` (`Directory.Build.props`).
+
+### Fixed
+
+- No bug fixes to features of 1.3.0 in this release.
 
 ## [1.3.0] - 2026-11-12
 
@@ -293,7 +333,8 @@ Button style variants: `Tessel.Button.Accent`, `Tessel.Button.Outline`, `Tessel.
 
 - Windows only. The library depends on WPF and the Segoe Fluent Icons / Segoe MDL2 Assets fonts. On Windows 10, glyphs fall back to Segoe MDL2 Assets.
 
-[Unreleased]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/exlirixsoftware/Tessel.NET/compare/v1.0.0...v1.1.0

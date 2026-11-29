@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Tessel.NET.Controls">
+
+    <!--  Chart draws itself (OnRender); the style supplies the theme brushes.  -->
+    <Style TargetType="{x:Type c:Chart}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextSecondaryBrush}" />
+        <Setter Property="GridBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="MinHeight" Value="180" />
+        <Setter Property="MinWidth" Value="220" />
+        <Setter Property="SnapsToDevicePixels" Value="False" />
+    </Style>
+
+</ResourceDictionary>

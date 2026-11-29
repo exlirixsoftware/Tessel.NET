@@ -1,0 +1,591 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Tessel.NET.Controls">
+
+    <c:ImageThumbnailConverter x:Key="Tessel.ImageThumbnail" />
+
+    <!--  A flat icon button for the transport bars and the toolbar of the media controls (works for Button and ToggleButton).  -->
+    <Style x:Key="Tessel.MediaButton" TargetType="{x:Type ButtonBase}">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontFamily" Value="{DynamicResource Tessel.IconFontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="17">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#33808080" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#55808080" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.35" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  ImageViewer  -->
+    <Style TargetType="{x:Type c:ImageViewer}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:ImageViewer}">
+                    <ControlTemplate.Resources>
+                        <Style x:Key="ThumbItem" TargetType="{x:Type ListBoxItem}">
+                            <Setter Property="Margin" Value="3" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                        <Border x:Name="Frame"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="2"
+                                                CornerRadius="5"
+                                                Opacity="0.7">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Frame" Property="Opacity" Value="1" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Frame" Property="Opacity" Value="1" />
+                                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ControlTemplate.Resources>
+
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource Tessel.OverlayCornerRadius}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Canvas x:Name="PART_Stage" Background="Transparent" ClipToBounds="True">
+                                    <Image x:Name="PART_Image" Stretch="Fill" />
+                                </Canvas>
+                                <TextBlock x:Name="Empty"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                           Text="No image"
+                                           Visibility="Collapsed" />
+                                <Border x:Name="InfoBox"
+                                        Margin="10"
+                                        Padding="9,4"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"
+                                        Background="#B3000000"
+                                        CornerRadius="6"
+                                        IsHitTestVisible="False">
+                                    <TextBlock FontSize="12" Foreground="White" Text="{Binding Info, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Border>
+                                <Border x:Name="Toolbar"
+                                        Margin="0,0,0,12"
+                                        Padding="6,3"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom"
+                                        Background="#D9202024"
+                                        CornerRadius="22">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="PART_Previous" Content="&#xE76B;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Previous (Left)" />
+                                        <Button x:Name="PART_Next" Content="&#xE76C;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Next (Right)" />
+                                        <Button x:Name="PART_ZoomOut" Content="&#xE71F;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Zoom out (-)" />
+                                        <Button x:Name="PART_Fit"
+                                                Width="58"
+                                                FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                FontSize="12"
+                                                Foreground="White"
+                                                Style="{StaticResource Tessel.MediaButton}"
+                                                ToolTip="Fit to window (0)">
+                                            <TextBlock Text="{Binding Zoom, StringFormat={}{0:P0}, RelativeSource={RelativeSource TemplatedParent}}" />
+                                        </Button>
+                                        <Button x:Name="PART_ZoomIn" Content="&#xE8A3;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Zoom in (+)" />
+                                        <Button x:Name="PART_Actual"
+                                                FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                FontSize="11"
+                                                Foreground="White"
+                                                Style="{StaticResource Tessel.MediaButton}"
+                                                ToolTip="Actual size (1)">1:1</Button>
+                                        <Button x:Name="PART_RotateLeft" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Rotate left (Shift+R)">
+                                            <TextBlock RenderTransformOrigin="0.5,0.5" Text="&#xE7AD;">
+                                                <TextBlock.RenderTransform>
+                                                    <ScaleTransform ScaleX="-1" />
+                                                </TextBlock.RenderTransform>
+                                            </TextBlock>
+                                        </Button>
+                                        <Button x:Name="PART_RotateRight" Content="&#xE7AD;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Rotate right (R)" />
+                                        <Button x:Name="PART_Flip"
+                                                Content="&#x21C6;"
+                                                FontFamily="Segoe UI Symbol"
+                                                Foreground="White"
+                                                Style="{StaticResource Tessel.MediaButton}"
+                                                ToolTip="Flip (H)" />
+                                        <Button x:Name="PART_Slideshow" Content="&#xE768;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Slideshow (Space)" />
+                                        <Button x:Name="PART_Copy" Content="&#xE8C8;" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Copy (Ctrl+C)" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Border x:Name="ThumbBar"
+                                    Grid.Row="1"
+                                    Background="{DynamicResource Tessel.SurfaceBrush}"
+                                    BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                                    BorderThickness="0,1,0,0"
+                                    Visibility="Collapsed">
+                                <ListBox x:Name="PART_Thumbs"
+                                         Height="76"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         ItemContainerStyle="{StaticResource ThumbItem}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Image Height="58"
+                                                   MinWidth="40"
+                                                   Source="{Binding Converter={StaticResource Tessel.ImageThumbnail}}"
+                                                   Stretch="UniformToFill" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasImage" Value="False">
+                            <Setter TargetName="Toolbar" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="InfoBox" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Empty" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowToolbar" Value="False">
+                            <Setter TargetName="Toolbar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ShowInfo" Value="False">
+                            <Setter TargetName="InfoBox" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsGallery" Value="False">
+                            <Setter TargetName="PART_Previous" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Next" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Slideshow" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsSlideshowRunning" Value="True">
+                            <Setter TargetName="PART_Slideshow" Property="Content" Value="&#xE769;" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsGallery" Value="True" />
+                                <Condition Property="ShowThumbnails" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ThumbBar" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  VideoPlayer  -->
+    <Style TargetType="{x:Type c:VideoPlayer}">
+        <Setter Property="Background" Value="Black" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="MinHeight" Value="180" />
+        <Setter Property="MinWidth" Value="280" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:VideoPlayer}">
+                    <Border Background="{TemplateBinding Background}" ClipToBounds="True" CornerRadius="{DynamicResource Tessel.OverlayCornerRadius}">
+                        <Grid>
+                            <MediaElement x:Name="PART_Media" Stretch="{Binding Stretch, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Grid x:Name="PART_Surface" Background="Transparent" />
+
+                            <StackPanel x:Name="Message"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
+                                        Visibility="Collapsed">
+                                <TextBlock HorizontalAlignment="Center" FontSize="14" Foreground="#B3FFFFFF" Text="Open a video or an audio file" />
+                            </StackPanel>
+                            <TextBlock x:Name="ErrorText"
+                                       Margin="24"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="#FFFF8A80"
+                                       IsHitTestVisible="False"
+                                       Text="{Binding Error, RelativeSource={RelativeSource TemplatedParent}}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap" />
+
+                            <Button x:Name="PART_BigPlay"
+                                    Width="72"
+                                    Height="72"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Content="&#xE768;"
+                                    FontSize="30"
+                                    Foreground="White"
+                                    Style="{StaticResource Tessel.MediaButton}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border x:Name="Disc" Background="#A6000000" BorderBrush="#66FFFFFF" BorderThickness="1.5" CornerRadius="36">
+                                            <TextBlock Margin="4,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{TemplateBinding Content}" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Disc" Property="Background" Value="#CC000000" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <c:ProgressRing x:Name="Buffering"
+                                            Width="44"
+                                            Height="44"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            Visibility="Collapsed" />
+
+                            <Border x:Name="TitleBar"
+                                    Padding="16,10,16,24"
+                                    VerticalAlignment="Top"
+                                    IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#99000000" />
+                                        <GradientStop Offset="1" Color="#00000000" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="White" Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" />
+                            </Border>
+
+                            <Border x:Name="PART_Controls"
+                                    Padding="10,18,10,8"
+                                    VerticalAlignment="Bottom">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#00000000" />
+                                        <GradientStop Offset="0.55" Color="#B3000000" />
+                                        <GradientStop Offset="1" Color="#E6000000" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="PART_PlayPause" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Play / pause (Space)">
+                                        <TextBlock x:Name="PlayGlyph" Text="&#xE768;" />
+                                    </Button>
+                                    <TextBlock Grid.Column="1"
+                                               Margin="8,0,10,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="White"
+                                               Text="{Binding PositionText, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Slider x:Name="PART_Seek" Grid.Column="2" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3"
+                                               Margin="10,0,8,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="#CCFFFFFF"
+                                               Text="{Binding DurationText, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <ToggleButton x:Name="PART_Mute" Grid.Column="4" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Mute (M)">
+                                        <TextBlock x:Name="MuteGlyph" Text="&#xE767;" />
+                                    </ToggleButton>
+                                    <Slider x:Name="PART_Volume" Grid.Column="5" Margin="4,0,8,0" VerticalAlignment="Center" />
+                                    <Button x:Name="PART_Speed"
+                                            Grid.Column="6"
+                                            Width="46"
+                                            FontFamily="{DynamicResource Tessel.FontFamily}"
+                                            FontSize="12"
+                                            Foreground="White"
+                                            Style="{StaticResource Tessel.MediaButton}"
+                                            ToolTip="Speed">
+                                        <TextBlock Text="{Binding SpeedRatio, StringFormat={}{0:0.##}×, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </Button>
+                                    <Button x:Name="PART_FullScreen" Grid.Column="7" Foreground="White" Style="{StaticResource Tessel.MediaButton}" ToolTip="Full screen (F)">
+                                        <TextBlock x:Name="FullGlyph" Text="&#xE740;" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="State" Value="Playing">
+                            <Setter TargetName="PlayGlyph" Property="Text" Value="&#xE769;" />
+                            <Setter TargetName="PART_BigPlay" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HasSource" Value="False">
+                            <Setter TargetName="Message" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_BigPlay" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Controls" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Error" Value="{x:Null}">
+                            <Setter TargetName="ErrorText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsBuffering" Value="True">
+                            <Setter TargetName="Buffering" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ControlsVisible" Value="False">
+                            <Setter TargetName="PART_Controls" Property="Opacity" Value="0" />
+                            <Setter TargetName="PART_Controls" Property="IsHitTestVisible" Value="False" />
+                            <Setter TargetName="TitleBar" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <Trigger Property="ShowControls" Value="False">
+                            <Setter TargetName="PART_Controls" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitleBar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsFullScreen" Value="True">
+                            <Setter TargetName="FullGlyph" Property="Text" Value="&#xE73F;" />
+                        </Trigger>
+                        <Trigger SourceName="PART_Mute" Property="IsChecked" Value="True">
+                            <Setter TargetName="MuteGlyph" Property="Text" Value="&#xE74F;" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  MusicPlayer  -->
+    <Style TargetType="{x:Type c:MusicPlayer}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="MinWidth" Value="320" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:MusicPlayer}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource Tessel.OverlayCornerRadius}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Margin="16,16,16,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="112"
+                                        Height="112"
+                                        Background="{DynamicResource Tessel.AccentSubtleBrush}"
+                                        ClipToBounds="True"
+                                        CornerRadius="10">
+                                    <Grid>
+                                        <TextBlock HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                   FontSize="44"
+                                                   Foreground="{DynamicResource Tessel.AccentBrush}"
+                                                   Text="&#xE8D6;" />
+                                        <Image Source="{Binding CurrentTrack.Artwork, RelativeSource={RelativeSource TemplatedParent}}" Stretch="UniformToFill" />
+                                    </Grid>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontSize="17"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding CurrentTrack.Title, RelativeSource={RelativeSource TemplatedParent}, FallbackValue='Nothing playing', TargetNullValue='Nothing playing'}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                               Text="{Binding CurrentTrack.Artist, RelativeSource={RelativeSource TemplatedParent}}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock MinWidth="34"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                   Text="{Binding PositionText, RelativeSource={RelativeSource TemplatedParent}}" />
+                                        <Slider x:Name="PART_Seek" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   MinWidth="34"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                   Text="{Binding DurationText, RelativeSource={RelativeSource TemplatedParent}}"
+                                                   TextAlignment="Right" />
+                                    </Grid>
+                                    <Grid Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <ToggleButton x:Name="PART_Shuffle" Style="{StaticResource Tessel.MediaButton}" ToolTip="Shuffle (S)">
+                                                <TextBlock x:Name="ShuffleGlyph" Text="&#xE8B1;" />
+                                            </ToggleButton>
+                                            <Button x:Name="PART_Previous" Content="&#xE892;" Style="{StaticResource Tessel.MediaButton}" ToolTip="Previous" />
+                                            <Button x:Name="PART_PlayPause"
+                                                    Width="46"
+                                                    Height="46"
+                                                    Margin="4,0"
+                                                    Foreground="White"
+                                                    Style="{StaticResource Tessel.MediaButton}"
+                                                    ToolTip="Play / pause (Space)">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border x:Name="Disc" Background="{DynamicResource Tessel.AccentBrush}" CornerRadius="23">
+                                                            <TextBlock HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"
+                                                                       FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                                       FontSize="18"
+                                                                       Foreground="White"
+                                                                       Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Disc" Property="Background" Value="{DynamicResource Tessel.AccentHoverBrush}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <Button.Tag>&#xE768;</Button.Tag>
+                                            </Button>
+                                            <Button x:Name="PART_Next" Content="&#xE893;" Style="{StaticResource Tessel.MediaButton}" ToolTip="Next" />
+                                            <Button x:Name="PART_Repeat" Style="{StaticResource Tessel.MediaButton}" ToolTip="Repeat">
+                                                <TextBlock x:Name="RepeatGlyph" Opacity="0.45" Text="&#xE8EE;" />
+                                            </Button>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <ToggleButton x:Name="PART_Mute" Style="{StaticResource Tessel.MediaButton}" ToolTip="Mute (M)">
+                                                <TextBlock x:Name="MuteGlyph" Text="&#xE767;" />
+                                            </ToggleButton>
+                                            <Slider x:Name="PART_Volume" Width="90" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border x:Name="ListBorder"
+                                    Grid.Row="1"
+                                    BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                                    BorderThickness="0,1,0,0">
+                                <Grid>
+                                    <ListBox x:Name="PART_Playlist"
+                                             Margin="6"
+                                             Background="Transparent"
+                                             BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock FontSize="11.5"
+                                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                                   Text="{Binding Artist}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1"
+                                                               Margin="12,0,6,0"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                               Text="{Binding DurationText}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="EmptyList"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                               IsHitTestVisible="False"
+                                               Text="The playlist is empty"
+                                               Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="State" Value="Playing">
+                            <Setter TargetName="PART_PlayPause" Property="Tag" Value="&#xE769;" />
+                        </Trigger>
+                        <Trigger Property="HasTracks" Value="False">
+                            <Setter TargetName="EmptyList" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowPlaylist" Value="False">
+                            <Setter TargetName="ListBorder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Repeat" Value="All">
+                            <Setter TargetName="RepeatGlyph" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="Repeat" Value="One">
+                            <Setter TargetName="RepeatGlyph" Property="Opacity" Value="1" />
+                            <Setter TargetName="RepeatGlyph" Property="Text" Value="&#xE8ED;" />
+                        </Trigger>
+                        <Trigger SourceName="PART_Shuffle" Property="IsChecked" Value="False">
+                            <Setter TargetName="ShuffleGlyph" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                        <Trigger SourceName="PART_Mute" Property="IsChecked" Value="True">
+                            <Setter TargetName="MuteGlyph" Property="Text" Value="&#xE74F;" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
