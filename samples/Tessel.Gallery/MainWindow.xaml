@@ -49,6 +49,10 @@
             <tessel:NavigationViewItem Content="Dashboards &amp; tools" Icon="{tessel:Glyph Library}" TargetPageType="{x:Type pages:ToolsPage}" />
             <tessel:NavigationViewItem Content="Charts &amp; code" Icon="{tessel:Glyph Code}" TargetPageType="{x:Type pages:ChartsPage}" />
             <tessel:NavigationViewItem Content="Code editor" Icon="{tessel:Glyph Edit}" TargetPageType="{x:Type pages:EditorPage}" />
+            <tessel:NavigationViewItem Content="Virtual keyboard" Icon="{tessel:Glyph Keyboard}" TargetPageType="{x:Type pages:KeyboardPage}" />
+            <tessel:NavigationViewItem Content="Node editor" Icon="{tessel:Glyph Share}" TargetPageType="{x:Type pages:NodesPage}" />
+            <tessel:NavigationViewItem Content="Floating panels" Icon="{tessel:Glyph Pin}" TargetPageType="{x:Type pages:PanelsPage}" />
+            <tessel:NavigationViewItem Content="Chat" Icon="{tessel:Glyph Message}" TargetPageType="{x:Type pages:ChatPage}" />
             <tessel:NavigationViewItem Content="Media" Icon="{tessel:Glyph Play}" TargetPageType="{x:Type pages:MediaPage}" />
             <tessel:NavigationViewItem Content="Layout" Icon="{tessel:Glyph ViewAll}" TargetPageType="{x:Type pages:LayoutPage}" />
             <tessel:NavigationViewItem Content="Menus &amp; Tooltips" Icon="{tessel:Glyph More}" TargetPageType="{x:Type pages:MenusPage}" />

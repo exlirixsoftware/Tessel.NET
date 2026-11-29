@@ -32,7 +32,7 @@ dotnet add package Tessel.NET
 or add it to the project file:
 
 ```xml
-<PackageReference Include="Tessel.NET" Version="1.5.0" />
+<PackageReference Include="Tessel.NET" Version="1.6.0" />
 ```
 
 (To work with the source instead, reference `src/Tessel.NET/Tessel.NET.csproj`.) Then merge the theme into `App.xaml`:
@@ -296,6 +296,97 @@ var comment = new EditorMacro("Comment and go down").Command("ToggleLineComment"
 editor.Macros.Add(comment);
 editor.PlayMacro("Comment and go down", untilFailure: true);
 editor.CustomCommands["Shout"] = ed => { ed.InsertText("!"); return true; };   // usable in macros: ExecuteCommand("Shout")
+```
+
+### Chat
+
+```xml
+<tessel:ChatView x:Name="Chat" Title="Design team" Layout="Bubbles" Height="560" />
+```
+
+```csharp
+var me = new ChatUser("You");
+var alice = new ChatUser("Alice") { Presence = AvatarPresence.Online };
+chat.CurrentUser = me;
+chat.Users.Add(alice);                                   // @mentions
+chat.Commands.Add(new ChatCommand("clear", "Clears the chat"));   // /commands
+
+chat.AddMessage(new ChatMessage(alice, "Hi! Did you see the **new** layout?\n\n```csharp\nvar x = 42;\n```"));
+chat.MessageSubmitted += (_, e) =>
+{
+    // The view adds the message itself; set e.Handled = true to do it yourself (e.Command, e.ReplyTo, e.Attachments are there).
+    if (e.Command?.Name == "clear") { e.Handled = true; chat.Clear(); }
+};
+
+// An assistant: stream the answer.
+var answer = new ChatMessage(bot, "") { IsStreaming = true };
+chat.AddMessage(answer);
+chat.IsGenerating = true;                                // the send button becomes a stop button (StopRequested)
+answer.Append("Sure! Here is **a** function:\n\n```python\n");   // ...more chunks...
+answer.IsStreaming = false;
+chat.IsGenerating = false;
+
+chat.SetTyping(alice, true);                             // "Alice is typing..."
+chat.PrependMessages(olderMessages);                     // keeps what is on screen in place
+chat.ReactionToggled += (_, e) => Save(e.Message, e.Emoji, e.Added);
+```
+
+### Floating panels
+
+```xml
+<tessel:FloatingPanelHost>
+    <Grid x:Name="Viewport" />   <!-- fills the host, stays behind the panels -->
+    <tessel:FloatingPanel Title="Inspector" Glyph="&#xE713;" X="24" Y="24" Width="270" Height="300" CanPin="True">...</tessel:FloatingPanel>
+    <tessel:FloatingPanel Title="Console" X="150" Y="340" Width="520" Height="170" CanMaximize="True">...</tessel:FloatingPanel>
+</tessel:FloatingPanelHost>
+```
+
+```csharp
+host.Show(inspector);  host.Cascade();  host.Tile();
+string layout = host.SaveLayout();   // later: host.RestoreLayout(layout)
+```
+
+### Node editor (visual scripting)
+
+```xml
+<tessel:NodeEditor x:Name="Editor" />
+```
+
+```csharp
+var library = new NodeLibrary()
+    .Add(new NodeTemplate("Event.BeginPlay", "Event Begin Play", "Events").FlowOut())
+    .Add(new NodeTemplate("Math.Add", "Add", "Math").Input("A", "float", 0.0).Input("B", "float", 0.0).Output("Result", "float"))
+    .Add(new NodeTemplate("Debug.Print", "Print String", "Debug").FlowIn().Input("Text", "any", "Hello").FlowOut());
+Editor.Library = library;                                       // Space or a double click opens the search with these nodes
+
+var graph = Editor.Graph!;                                      // the model: nodes, ports, connections, comments, undo
+var begin = library.Find("Event.BeginPlay")!.CreateNode(0, 0);
+var print = library.Find("Debug.Print")!.CreateNode(260, 0);
+graph.AddNode(begin);
+graph.AddNode(print);
+graph.Connect(begin.Outputs[0], print.Inputs[0]);
+
+foreach (var target in graph.FlowTargets(begin.Outputs[0])) { }  // your engine walks the graph: run target.Node by its TypeId
+print.IsActive = true;                                           // glow on the node a running graph is at
+string json = GraphSerializer.ToJson(graph);                     // and GraphSerializer.LoadInto(graph, json)
+
+graph.InsertReroute(graph.Connections[0], new Point(130, 20));   // a dot that bends a wire (double click a wire in the editor)
+var function = new NodeTemplate("Graph.Function", "Function", "Functions") { HasSubGraph = true }.FlowIn().FlowOut();
+Editor.EnterSubGraph(function.CreateNode());                     // a graph inside a node: double click, breadcrumb, Alt+Left
+var slider = new NodeTemplate("Ui.Slider", "Slider", "Inputs") { ContentFactory = n => new Slider { Width = 150 } }.Output("Value", "float");  // a control inside a node
+```
+
+### Virtual keyboard
+
+```xml
+<TextBox x:Name="Name" />
+<tessel:VirtualKeyboard Layout="Qwertz" KeyHeight="48" />   <!-- types into the control that has the focus -->
+<tessel:VirtualKeyboard Target="{Binding ElementName=Editor}" />   <!-- or into a fixed target -->
+```
+
+```csharp
+keyboard.CustomLayout = new KeyboardLayout("Hex", [[KeyboardKey.Character("A"), KeyboardKey.Character("B"), KeyboardKey.Special(KeyAction.Backspace)]]);
+keyboard.KeyPressed += (_, e) => { if (e.Text == "B") e.Handled = true; };   // handle a key yourself
 ```
 
 ### Charts and code highlighting

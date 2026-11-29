@@ -1,0 +1,179 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Tessel.NET.Controls">
+
+    <!--  FloatingPanel  -->
+    <Style TargetType="{x:Type c:FloatingPanel}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderStrongBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Tessel.FontFamily}" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:FloatingPanel}">
+                    <ControlTemplate.Resources>
+                        <BooleanToVisibilityConverter x:Key="ToVisible" />
+                        <Style x:Key="HeaderButton" TargetType="Button">
+                            <Setter Property="Width" Value="28" />
+                            <Setter Property="Height" Value="26" />
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="Foreground" Value="{DynamicResource Tessel.TextSecondaryBrush}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Root" Background="Transparent" CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.ControlHoverBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.ControlPressedBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                        <Style x:Key="ResizeThumb" TargetType="Thumb">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ControlTemplate.Resources>
+                    <Grid>
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Effect="{DynamicResource Tessel.Shadow}" />
+                        <Grid Margin="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border x:Name="HeaderBar"
+                                    Height="36"
+                                    Background="{DynamicResource Tessel.SurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    CornerRadius="7,7,0,0">
+                                <Grid>
+                                    <Thumb x:Name="PART_Header" Cursor="SizeAll" Style="{StaticResource ResizeThumb}" />
+                                    <DockPanel Margin="12,0,4,0" IsHitTestVisible="False">
+                                        <TextBlock x:Name="GlyphText"
+                                                   Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"
+                                                   DockPanel.Dock="Left"
+                                                   FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                   FontSize="14"
+                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                   Text="{TemplateBinding Glyph}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Glyph, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock VerticalAlignment="Center"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{TemplateBinding Foreground}"
+                                                   Text="{TemplateBinding Title}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <StackPanel Margin="0,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                                        <ContentPresenter Margin="0,0,6,0" VerticalAlignment="Center" Content="{TemplateBinding HeaderContent}" />
+                                        <Button x:Name="PART_PinButton"
+                                                Style="{StaticResource HeaderButton}"
+                                                ToolTip="Keep on top"
+                                                Visibility="{Binding CanPin, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ToVisible}}">
+                                            <TextBlock x:Name="PinGlyph" FontFamily="{DynamicResource Tessel.IconFontFamily}" FontSize="11" Text="&#xE718;" />
+                                        </Button>
+                                        <Button x:Name="PART_MinimizeButton"
+                                                Style="{StaticResource HeaderButton}"
+                                                ToolTip="Minimize"
+                                                Visibility="{Binding CanMinimize, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ToVisible}}">
+                                            <TextBlock x:Name="MinimizeGlyph" FontFamily="{DynamicResource Tessel.IconFontFamily}" FontSize="10" Text="&#xE921;" />
+                                        </Button>
+                                        <Button x:Name="PART_MaximizeButton"
+                                                Style="{StaticResource HeaderButton}"
+                                                ToolTip="Maximize"
+                                                Visibility="{Binding CanMaximize, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ToVisible}}">
+                                            <TextBlock x:Name="MaximizeGlyph" FontFamily="{DynamicResource Tessel.IconFontFamily}" FontSize="10" Text="&#xE922;" />
+                                        </Button>
+                                        <Button x:Name="PART_CloseButton"
+                                                Style="{StaticResource HeaderButton}"
+                                                ToolTip="Close"
+                                                Visibility="{Binding CanClose, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ToVisible}}">
+                                            <TextBlock FontFamily="{DynamicResource Tessel.IconFontFamily}" FontSize="10" Text="&#xE8BB;" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border x:Name="Body" Grid.Row="1" Padding="{TemplateBinding Padding}" ClipToBounds="True">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Border>
+                        </Grid>
+                        <Grid x:Name="ResizeGrid">
+                            <Thumb x:Name="PART_ResizeN" Height="5" Margin="12,0,12,0" VerticalAlignment="Top" Cursor="SizeNS" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeS" Height="5" Margin="12,0,12,0" VerticalAlignment="Bottom" Cursor="SizeNS" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeW" Width="5" Margin="0,12,0,12" HorizontalAlignment="Left" Cursor="SizeWE" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeE" Width="5" Margin="0,12,0,12" HorizontalAlignment="Right" Cursor="SizeWE" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeNW" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeNE" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeSW" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" Style="{StaticResource ResizeThumb}" />
+                            <Thumb x:Name="PART_ResizeSE" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" Style="{StaticResource ResizeThumb}" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsActive" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+                            <Setter TargetName="Chrome" Property="Effect" Value="{DynamicResource Tessel.ShadowLarge}" />
+                        </Trigger>
+                        <Trigger Property="IsMinimized" Value="True">
+                            <Setter TargetName="Body" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="HeaderBar" Property="CornerRadius" Value="7" />
+                            <Setter TargetName="HeaderBar" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="MinimizeGlyph" Property="Text" Value="&#xE923;" />
+                        </Trigger>
+                        <Trigger Property="IsMaximized" Value="True">
+                            <Setter TargetName="MaximizeGlyph" Property="Text" Value="&#xE923;" />
+                            <Setter TargetName="PART_Header" Property="Cursor" Value="Arrow" />
+                            <Setter TargetName="ResizeGrid" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsPinned" Value="True">
+                            <Setter TargetName="PinGlyph" Property="Text" Value="&#xE77A;" />
+                        </Trigger>
+                        <Trigger Property="CanResize" Value="False">
+                            <Setter TargetName="ResizeGrid" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="CanMove" Value="False">
+                            <Setter TargetName="PART_Header" Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

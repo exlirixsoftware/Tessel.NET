@@ -1,0 +1,413 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Tessel.NET.Controls">
+
+    <DataTemplate x:Key="Tessel.Chat.SuggestionTemplate">
+        <Grid MinWidth="220" Margin="2,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <c:Avatar Width="24"
+                      Height="24"
+                      Margin="0,0,8,0"
+                      DisplayName="{Binding Title}"
+                      ImageSource="{Binding Image}"
+                      Visibility="{Binding AvatarVisibility}" />
+            <TextBlock Width="26"
+                       Margin="0,0,6,0"
+                       VerticalAlignment="Center"
+                       FontFamily="Segoe UI Emoji, Segoe UI"
+                       FontSize="16"
+                       Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                       Text="{Binding Lead}"
+                       TextAlignment="Center"
+                       Visibility="{Binding LeadVisibility}" />
+            <TextBlock Grid.Column="1"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Text="{Binding Title}" />
+            <TextBlock Grid.Column="2"
+                       Margin="16,0,0,0"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                       Text="{Binding Detail}" />
+        </Grid>
+    </DataTemplate>
+
+    <Style x:Key="Tessel.Chat.IconButton" TargetType="Button">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="FontFamily" Value="{DynamicResource Tessel.IconFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextSecondaryBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="Transparent"
+                            CornerRadius="9">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.ControlHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.ControlPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type c:ChatView}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Tessel.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Tessel.FontSize}" />
+        <Setter Property="IncomingBackground" Value="{DynamicResource Tessel.SubtleBrush}" />
+        <Setter Property="IncomingForeground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="OutgoingBackground" Value="{DynamicResource Tessel.AccentBrush}" />
+        <Setter Property="OutgoingForeground" Value="{DynamicResource Tessel.OnAccentBrush}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:ChatView}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource Tessel.OverlayCornerRadius}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Header  -->
+                            <Border x:Name="PART_Header"
+                                    Padding="16,10"
+                                    BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Visibility="Collapsed">
+                                <DockPanel>
+                                    <ContentPresenter x:Name="PART_HeaderContent"
+                                                      VerticalAlignment="Center"
+                                                      Content="{TemplateBinding HeaderContent}"
+                                                      DockPanel.Dock="Right" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="PART_Title"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   Text="{TemplateBinding Title}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="PART_Subtitle"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                   Text="{TemplateBinding Subtitle}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <!--  Messages  -->
+                            <Grid Grid.Row="1">
+                                <ItemsControl x:Name="PART_Items"
+                                              Focusable="False"
+                                              ScrollViewer.CanContentScroll="True"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                              VirtualizingPanel.IsVirtualizing="True"
+                                              VirtualizingPanel.ScrollUnit="Pixel"
+                                              VirtualizingPanel.VirtualizationMode="Standard">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="{x:Type ItemsControl}">
+                                            <ScrollViewer x:Name="PART_Scroll"
+                                                          CanContentScroll="True"
+                                                          Focusable="False"
+                                                          HorizontalScrollBarVisibility="Disabled"
+                                                          VerticalScrollBarVisibility="Auto">
+                                                <ItemsPresenter Margin="0,6,0,10" />
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock x:Name="PART_Empty"
+                                           MaxWidth="360"
+                                           Margin="24"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                           IsHitTestVisible="False"
+                                           Text="{TemplateBinding EmptyText}"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                                <Button x:Name="PART_ToBottom"
+                                        Width="38"
+                                        Height="38"
+                                        Margin="0,0,22,14"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom"
+                                        Content="&#xE74B;"
+                                        FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                        FontSize="14"
+                                        Padding="0"
+                                        ToolTip="Latest messages"
+                                        Visibility="Collapsed">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Border x:Name="Circle"
+                                                        Background="{DynamicResource Tessel.SurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="19">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="12" Opacity="0.22" ShadowDepth="2" />
+                                                    </Border.Effect>
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Tessel.TextBrush}" />
+                                                </Border>
+                                                <Border x:Name="PART_Badge"
+                                                        MinWidth="18"
+                                                        Height="18"
+                                                        Margin="0,-6,-6,0"
+                                                        Padding="5,0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Top"
+                                                        Background="{DynamicResource Tessel.AccentBrush}"
+                                                        CornerRadius="9"
+                                                        Visibility="Collapsed">
+                                                    <TextBlock x:Name="PART_BadgeText"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                               FontSize="10.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource Tessel.OnAccentBrush}" />
+                                                </Border>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Circle" Property="Background" Value="{DynamicResource Tessel.ControlHoverBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+
+                            <!--  Composer  -->
+                            <Border x:Name="PART_Composer"
+                                    Grid.Row="2"
+                                    Padding="12,10,12,12"
+                                    BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                                    BorderThickness="0,1,0,0">
+                                <StackPanel>
+                                    <Border x:Name="PART_ReplyBar"
+                                            Margin="0,0,0,8"
+                                            Padding="10,6,4,6"
+                                            Background="{DynamicResource Tessel.SubtleBrush}"
+                                            CornerRadius="8"
+                                            Visibility="Collapsed">
+                                        <DockPanel>
+                                            <Button x:Name="PART_ReplyCancel"
+                                                    Width="24"
+                                                    Height="24"
+                                                    Content="&#xE711;"
+                                                    DockPanel.Dock="Right"
+                                                    FontSize="10"
+                                                    Style="{StaticResource Tessel.Chat.IconButton}"
+                                                    ToolTip="Cancel reply (Esc)" />
+                                            <Border Width="3"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource Tessel.AccentBrush}"
+                                                    CornerRadius="2" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock x:Name="PART_ReplyTitle"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Tessel.AccentBrush}" />
+                                                <TextBlock x:Name="PART_ReplyText"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource Tessel.TextSecondaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border x:Name="PART_EditBar"
+                                            Margin="0,0,0,8"
+                                            Padding="10,6,4,6"
+                                            Background="{DynamicResource Tessel.WarningSubtleBrush}"
+                                            CornerRadius="8"
+                                            Visibility="Collapsed">
+                                        <DockPanel>
+                                            <Button x:Name="PART_EditCancel"
+                                                    Width="24"
+                                                    Height="24"
+                                                    Content="&#xE711;"
+                                                    DockPanel.Dock="Right"
+                                                    FontSize="10"
+                                                    Style="{StaticResource Tessel.Chat.IconButton}"
+                                                    ToolTip="Cancel editing (Esc)" />
+                                            <TextBlock Margin="0,0,8,0"
+                                                       VerticalAlignment="Center"
+                                                       FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                       Foreground="{DynamicResource Tessel.WarningBrush}"
+                                                       Text="&#xE70F;" />
+                                            <TextBlock VerticalAlignment="Center"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Text="Editing message. Enter saves, Esc cancels." />
+                                        </DockPanel>
+                                    </Border>
+                                    <WrapPanel x:Name="PART_AttachmentPanel" Visibility="Collapsed" />
+                                    <Border x:Name="PART_InputBorder"
+                                            Padding="4"
+                                            Background="{DynamicResource Tessel.InputBackgroundBrush}"
+                                            BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="PART_Attach"
+                                                    Content="&#xE723;"
+                                                    Style="{StaticResource Tessel.Chat.IconButton}"
+                                                    ToolTip="Attach files" />
+                                            <Grid Grid.Column="1" VerticalAlignment="Bottom">
+                                                <TextBox x:Name="PART_Input"
+                                                         MinHeight="34"
+                                                         Padding="4,7,4,5"
+                                                         VerticalAlignment="Bottom"
+                                                         AcceptsReturn="True"
+                                                         Background="Transparent"
+                                                         BorderThickness="0"
+                                                         CaretBrush="{TemplateBinding Foreground}"
+                                                         FocusVisualStyle="{x:Null}"
+                                                         FontFamily="{TemplateBinding FontFamily}"
+                                                         FontSize="{TemplateBinding FontSize}"
+                                                         Foreground="{TemplateBinding Foreground}"
+                                                         SpellCheck.IsEnabled="False"
+                                                         Style="{x:Null}"
+                                                         TextWrapping="Wrap"
+                                                         VerticalScrollBarVisibility="Auto" />
+                                                <TextBlock x:Name="PART_Placeholder"
+                                                           Margin="8,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                                           IsHitTestVisible="False"
+                                                           Text="{TemplateBinding Placeholder}" />
+                                            </Grid>
+                                            <Button x:Name="PART_Emoji"
+                                                    Grid.Column="2"
+                                                    Content="&#xE899;"
+                                                    Style="{StaticResource Tessel.Chat.IconButton}"
+                                                    ToolTip="Emoji" />
+                                            <Grid Grid.Column="3" VerticalAlignment="Bottom">
+                                                <Button x:Name="PART_Send"
+                                                        Width="34"
+                                                        Height="34"
+                                                        MinHeight="0"
+                                                        Margin="2,0,0,0"
+                                                        Content="&#xE724;"
+                                                        FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                        FontSize="14"
+                                                        Padding="0"
+                                                        Style="{DynamicResource Tessel.Button.Accent}"
+                                                        ToolTip="Send (Enter)" />
+                                                <Button x:Name="PART_Stop"
+                                                        Width="34"
+                                                        Height="34"
+                                                        MinHeight="0"
+                                                        Margin="2,0,0,0"
+                                                        Content="&#xE71A;"
+                                                        FontFamily="{DynamicResource Tessel.IconFontFamily}"
+                                                        FontSize="13"
+                                                        Padding="0"
+                                                        Style="{DynamicResource Tessel.Button.Accent}"
+                                                        ToolTip="Stop"
+                                                        Visibility="Collapsed" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock x:Name="PART_Counter"
+                                               Margin="0,4,4,0"
+                                               HorizontalAlignment="Right"
+                                               FontSize="11"
+                                               Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+
+                            <!--  Popups  -->
+                            <Popup x:Name="PART_SuggestPopup"
+                                   AllowsTransparency="True"
+                                   Placement="Top"
+                                   PlacementTarget="{Binding ElementName=PART_InputBorder}"
+                                   StaysOpen="False"
+                                   VerticalOffset="-6">
+                                <Border Margin="8"
+                                        Background="{DynamicResource Tessel.SurfaceBrush}"
+                                        BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="16" Opacity="0.25" ShadowDepth="3" />
+                                    </Border.Effect>
+                                    <ListBox x:Name="PART_SuggestList"
+                                             MaxHeight="240"
+                                             Padding="2"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Focusable="False"
+                                             ItemTemplate="{StaticResource Tessel.Chat.SuggestionTemplate}" />
+                                </Border>
+                            </Popup>
+                            <Popup x:Name="PART_EmojiPopup"
+                                   AllowsTransparency="True"
+                                   Placement="Top"
+                                   StaysOpen="False">
+                                <Border Margin="8"
+                                        Padding="6"
+                                        Background="{DynamicResource Tessel.SurfaceBrush}"
+                                        BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="16" Opacity="0.25" ShadowDepth="3" />
+                                    </Border.Effect>
+                                    <WrapPanel x:Name="PART_EmojiGrid" Width="296" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="PART_Input" Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_InputBorder" Property="BorderBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

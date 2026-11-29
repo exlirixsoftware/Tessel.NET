@@ -1,0 +1,56 @@
+<UserControl x:Class="Tessel.Gallery.Pages.NodesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Node editor" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="A node graph editor for visual scripting, such as the blueprints of a game engine: typed ports (flow and data), wires, pan and zoom, selection, comment boxes, a minimap, copy and paste, align, undo, and a search to add nodes. The editor only edits a NodeGraph; what the nodes do is up to your engine. This page runs the graph with a tiny interpreter that lights up the node and the wire it is at." />
+
+            <tessel:Card Header="NodeEditor" Style="{StaticResource Section}">
+                <StackPanel>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button x:Name="RunButton" Margin="0,0,8,8" Click="OnRun" Content="Run" />
+                        <Button Margin="0,0,8,8" Click="OnStop" Content="Stop" />
+                        <Button Margin="0,0,8,8" Click="OnFit" Content="Fit view" />
+                        <Button Margin="0,0,8,8" Click="OnUndo" Content="Undo" />
+                        <Button Margin="0,0,8,8" Click="OnRedo" Content="Redo" />
+                        <Button Margin="0,0,8,8" Click="OnComment" Content="Comment selection" />
+                        <Button Margin="0,0,8,8" Click="OnAlignLeft" Content="Align left" />
+                        <Button Margin="0,0,8,8" Click="OnAlignTop" Content="Align top" />
+                        <Button Margin="0,0,8,8" Click="OnAddNode" Content="Add node..." />
+                        <Button Margin="0,0,8,8" Click="OnCollapse" Content="Collapse to sub-graph" />
+                        <Button Margin="0,0,8,8" Click="OnReroute" Content="Add reroute" />
+                        <Button Margin="0,0,8,8" Click="OnBack" Content="Back" />
+                        <Button Margin="0,0,8,8" Click="OnReset" Content="Reset sample" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,0,0,8">
+                        <tessel:ToggleSwitch x:Name="GridSwitch" Margin="0,6,16,8" Content="Grid" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="MinimapSwitch" Margin="0,6,16,8" Content="Minimap" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="SnapSwitch" Margin="0,6,16,8" Content="Snap to grid" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="ReadOnlySwitch" Margin="0,6,0,8" Content="Read only" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                    </WrapPanel>
+                    <tessel:NodeEditor x:Name="Editor" Height="560" />
+                    <TextBlock x:Name="Info" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Log of the run" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,8" Style="{StaticResource Tessel.Text.Secondary}" Text="The interpreter of this page walks the flow wires from the Event Begin Play node, evaluates the data wires and writes here. Edit the graph (change a value, rewire, add nodes) and run it again." />
+                    <tessel:Terminal x:Name="Log" Height="190" IsInputEnabled="False" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Controls" Style="{StaticResource Section}">
+                <TextBlock Style="{StaticResource Tessel.Text.Secondary}" TextWrapping="Wrap">
+                    <Run FontWeight="SemiBold" Text="Mouse" />
+                    <Run Text=": drag a node by its header, drag from a port to connect (drop on a node to use its first fitting port, on empty space to search for a node that fits), pull a wire off an input to move it, drag on empty space to select with a box (Ctrl or Shift adds), middle or right button drag to pan, wheel to zoom, double click empty space to add a node, click the arrow in a header to collapse, click a boolean value to toggle it, double click a number or text value to edit it, double click a wire to add a reroute, Alt+click a wire to cut it, drag the title of a comment to move its nodes. Double click a node with the sub-graph icon (like Greet) to open it, then use the bar at the top or Alt+Left to go back; Collapse to sub-graph turns the selected nodes into such a node. The Slider Value node shows a live control inside a node." />
+                    <LineBreak />
+                    <Run FontWeight="SemiBold" Text="Keys" />
+                    <Run Text=": Space add node, Alt+Left leave a sub-graph, Delete, Ctrl+A / C / X / V / D, Ctrl+Z / Y, F fit selection, Home fit all, C comment the selection, arrows nudge (Alt = 1 pixel), Esc cancels a wire." />
+                </TextBlock>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

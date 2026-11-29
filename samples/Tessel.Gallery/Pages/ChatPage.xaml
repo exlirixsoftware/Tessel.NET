@@ -1,0 +1,70 @@
+<UserControl x:Class="Tessel.Gallery.Pages.ChatPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Chat" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="A complete chat: messages grouped by author and day, bubbles or a flat layout, Markdown with code blocks, replies with a quote, reactions, attachments (attach button, paste a picture, drop files), editing, deleting, pinning, mentions with @, slash commands, a typing indicator, an unread marker, streaming answers with a stop button, and older history that loads when you scroll to the top." />
+
+            <tessel:Card Header="Messenger (bubbles)" Style="{StaticResource Section}">
+                <StackPanel>
+                    <WrapPanel Margin="0,0,0,8">
+                        <tessel:ToggleSwitch x:Name="FlatSwitch" Margin="0,18,16,8" Content="Flat layout" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="AvatarsSwitch" Margin="0,18,16,8" Content="Avatars" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="NamesSwitch" Margin="0,18,16,8" Content="Author names" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="TimesSwitch" Margin="0,18,16,8" Content="Times" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="StatusSwitch" Margin="0,18,16,8" Content="Status" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="EnterSwitch" Margin="0,18,16,8" Content="Enter sends" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="ReadOnlySwitch" Margin="0,18,0,8" Content="Read only" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button Margin="0,0,8,8" Click="OnIncoming" Content="Receive a message" />
+                        <Button Margin="0,0,8,8" Click="OnBurst" Content="Receive 3 messages" />
+                        <Button Margin="0,0,8,8" Click="OnFailed" Content="Add a failed message" />
+                        <Button Margin="0,0,8,8" Click="OnJump" Content="Jump to the first message" />
+                        <Button Margin="0,0,8,8" Click="OnMarkRead" Content="Mark all read" />
+                        <Button Margin="0,0,8,8" Click="OnResetMessenger" Content="Reset" />
+                    </WrapPanel>
+                    <tessel:ChatView x:Name="Messenger"
+                                     Height="560"
+                                     Placeholder="Write a message... (@ mentions, : emoji, / commands)"
+                                     Subtitle="Alice, Bob and you"
+                                     Title="Design team">
+                        <tessel:ChatView.HeaderContent>
+                            <tessel:AvatarGroup x:Name="HeaderAvatars" />
+                        </tessel:ChatView.HeaderContent>
+                    </tessel:ChatView>
+                    <TextBlock x:Name="MessengerInfo" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" TextWrapping="Wrap" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Assistant (flat, streaming)" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" TextWrapping="Wrap" Text="A simulated assistant: it answers with Markdown that arrives piece by piece (the view follows it while you stay at the end, and the stop button ends it), then offers quick answers. Try: 'show me some code', 'what can you do', the commands /clear, /help, /code, or attach a file." />
+                    <tessel:ChatView x:Name="Assistant"
+                                     Height="600"
+                                     EmptyText="Ask the assistant something."
+                                     Layout="Flat"
+                                     MaxContentWidth="760"
+                                     Placeholder="Ask something..."
+                                     Title="Assistant"
+                                     Subtitle="Simulated, answers are made up" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Keys" Style="{StaticResource Section}">
+                <TextBlock Style="{StaticResource Tessel.Text.Secondary}" TextWrapping="Wrap">
+                    <Run FontWeight="SemiBold" Text="Composer" />
+                    <Run Text=": Enter sends, Shift+Enter makes a new line, Up in an empty composer edits your last message, Esc cancels a reply or an edit, Ctrl+V pastes a picture or files, drop files anywhere on the chat." />
+                    <LineBreak />
+                    <Run FontWeight="SemiBold" Text="Suggestions" />
+                    <Run Text=": @ people, / commands, :name: emoji (Up and Down choose, Tab or Enter accept, Esc closes)." />
+                    <LineBreak />
+                    <Run FontWeight="SemiBold" Text="Messages" />
+                    <Run Text=": hover a message for react, reply and more; right click opens the same menu (copy, edit, pin, delete)." />
+                </TextBlock>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
