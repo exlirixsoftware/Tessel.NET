@@ -1,0 +1,42 @@
+<UserControl x:Class="Tessel.Gallery.Pages.KeyboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Virtual keyboard" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="An on-screen keyboard for touch screens and kiosks. Its keys never take the keyboard focus, so a click or a touch types into the control that has it: a text box, the code editor, anything that takes text input. QWERTY, QWERTZ, AZERTY and a number pad are built in, you can make your own layout." />
+
+            <tessel:Card Header="VirtualKeyboard" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="Click a field, then the keys. Shift works for one key (tap it twice for Caps Lock), AltGr gives the third character of a key on the German and French layouts, ?123 opens the symbols, and a key you hold repeats." />
+                    <WrapPanel Margin="0,0,0,8">
+                        <ComboBox x:Name="LayoutPicker" Width="170" Margin="0,0,16,8" tessel:ControlHelper.Header="Layout" SelectionChanged="OnLayoutChanged" />
+                        <Slider x:Name="HeightSlider" Width="180" Margin="0,22,16,8" Maximum="72" Minimum="32" Value="46" ValueChanged="OnHeightChanged" />
+                        <TextBlock x:Name="HeightText" Margin="0,24,0,8" Style="{StaticResource Tessel.Text.Caption}" />
+                    </WrapPanel>
+                    <TextBox x:Name="Single" Margin="0,0,0,8" tessel:ControlHelper.Header="One line" tessel:ControlHelper.PlaceholderText="Type with the keyboard below" />
+                    <TextBox x:Name="Multi" Height="90" Margin="0,0,0,8" AcceptsReturn="True" TextWrapping="Wrap" tessel:ControlHelper.Header="Several lines" />
+                    <tessel:VirtualKeyboard x:Name="Keyboard" Margin="0,4,0,0" />
+                    <TextBlock x:Name="Log" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" Text="Last key: none" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Into the code editor" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="The same kind of keyboard with a fixed Target, so it types into the editor even when no control has the focus." />
+                    <tessel:CodeEditor x:Name="Editor" Height="170" ShowMinimap="False" Syntax="csharp" />
+                    <tessel:VirtualKeyboard x:Name="EditorKeyboard" Margin="0,8,0,0" KeyHeight="38" Target="{Binding ElementName=Editor}" />
+                </StackPanel>
+            </tessel:Card>
+
+            <tessel:Card Header="Your own layout" Style="{StaticResource Section}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Tessel.Text.Secondary}" Text="A hexadecimal pad made with KeyboardLayout and KeyboardKey. Every key raises KeyPressed first; here the Q key is handled by the page, so it is not typed." />
+                    <TextBox x:Name="HexBox" Margin="0,0,0,8" FontFamily="{DynamicResource Tessel.MonoFontFamily}" tessel:ControlHelper.Header="Hex value" />
+                    <tessel:VirtualKeyboard x:Name="HexKeyboard" MaxWidth="460" HorizontalAlignment="Left" KeyHeight="42" Target="{Binding ElementName=HexBox}" />
+                </StackPanel>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

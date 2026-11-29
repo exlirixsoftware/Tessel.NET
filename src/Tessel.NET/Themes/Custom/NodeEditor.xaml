@@ -1,0 +1,177 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Tessel.NET.Controls">
+
+    <!--  NodeEditor  -->
+    <Style TargetType="{x:Type c:NodeEditor}">
+        <Setter Property="Background" Value="{DynamicResource Tessel.SurfaceAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Tessel.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Tessel.FontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="NodeBackground" Value="{DynamicResource Tessel.SurfaceBrush}" />
+        <Setter Property="NodeBorderBrush" Value="{DynamicResource Tessel.BorderStrongBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Tessel.AccentBrush}" />
+        <Setter Property="FlowBrush" Value="{DynamicResource Tessel.TextSecondaryBrush}" />
+        <Setter Property="HeaderForeground" Value="White" />
+        <Setter Property="PortLabelBrush" Value="{DynamicResource Tessel.TextBrush}" />
+        <Setter Property="ValueBackgroundBrush" Value="{DynamicResource Tessel.InputBackgroundBrush}" />
+        <Setter Property="GridBrush">
+            <Setter.Value>
+                <SolidColorBrush Opacity="0.35" Color="{DynamicResource Tessel.BorderColor}" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="GridMajorBrush">
+            <Setter.Value>
+                <SolidColorBrush Opacity="0.7" Color="{DynamicResource Tessel.BorderColor}" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="MinimapBackground">
+            <Setter.Value>
+                <SolidColorBrush Opacity="0.88" Color="{DynamicResource Tessel.SurfaceColor}" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type c:NodeEditor}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            ClipToBounds="True"
+                            CornerRadius="{DynamicResource Tessel.OverlayCornerRadius}">
+                        <Grid>
+                            <Border x:Name="PART_Surface" />
+                            <TextBlock x:Name="PART_ZoomText"
+                                       Margin="12,0,0,10"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Bottom"
+                                       FontFamily="{DynamicResource Tessel.FontFamily}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                       IsHitTestVisible="False" />
+
+                            <!--  Node search  -->
+                            <Popup x:Name="PART_PalettePopup"
+                                   AllowsTransparency="True"
+                                   Placement="Relative"
+                                   PopupAnimation="None"
+                                   StaysOpen="False">
+                                <Border Margin="8"
+                                        Background="{DynamicResource Tessel.SurfaceBrush}"
+                                        BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Effect="{DynamicResource Tessel.Shadow}">
+                                    <StackPanel Width="320" Margin="8">
+                                        <TextBlock x:Name="PART_PaletteHint"
+                                                   Margin="4,0,4,6"
+                                                   FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource Tessel.TextSecondaryBrush}" />
+                                        <TextBox x:Name="PART_PaletteBox"
+                                                 Padding="8,5"
+                                                 Background="{DynamicResource Tessel.InputBackgroundBrush}"
+                                                 BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                                 BorderThickness="1"
+                                                 CaretBrush="{DynamicResource Tessel.TextBrush}"
+                                                 FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                 FontSize="13"
+                                                 Foreground="{DynamicResource Tessel.TextBrush}"
+                                                 Style="{x:Null}" />
+                                        <ListBox x:Name="PART_PaletteList"
+                                                 MaxHeight="280"
+                                                 Margin="0,6,0,0"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 Focusable="False"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 Style="{x:Null}">
+                                            <ListBox.Template>
+                                                <ControlTemplate TargetType="ListBox">
+                                                    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                                                        <ItemsPresenter />
+                                                    </ScrollViewer>
+                                                </ControlTemplate>
+                                            </ListBox.Template>
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Focusable" Value="False" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="Root" Padding="8,5" Background="Transparent" CornerRadius="5">
+                                                                    <ContentPresenter />
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.ControlHoverBrush}" />
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Tessel.AccentSubtleBrush}" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel LastChildFill="True">
+                                                        <TextBlock Margin="12,0,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   DockPanel.Dock="Right"
+                                                                   FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource Tessel.TextTertiaryBrush}"
+                                                                   Text="{Binding Category}" />
+                                                        <TextBlock VerticalAlignment="Center"
+                                                                   FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                                   FontSize="13"
+                                                                   Foreground="{DynamicResource Tessel.TextBrush}"
+                                                                   Text="{Binding Title}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding Description}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+
+                            <!--  Tooltip for ports, nodes and wires  -->
+                            <Popup x:Name="PART_HoverPopup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsHitTestVisible="False"
+                                   Placement="Relative"
+                                   PopupAnimation="None"
+                                   StaysOpen="True">
+                                <Border Margin="6"
+                                        Background="{DynamicResource Tessel.SurfaceBrush}"
+                                        BorderBrush="{DynamicResource Tessel.BorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Effect="{DynamicResource Tessel.Shadow}">
+                                    <DockPanel>
+                                        <Border x:Name="PART_HoverAccent" Width="3" Margin="5,5,0,5" CornerRadius="2" DockPanel.Dock="Left" />
+                                        <TextBlock x:Name="PART_HoverText"
+                                                   MaxWidth="420"
+                                                   Margin="8,6,10,6"
+                                                   FontFamily="{DynamicResource Tessel.FontFamily}"
+                                                   FontSize="12.5"
+                                                   Foreground="{DynamicResource Tessel.TextBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

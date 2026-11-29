@@ -1,0 +1,104 @@
+<UserControl x:Class="Tessel.Gallery.Pages.PanelsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tessel="http://schemas.tessel.net/ui">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Style="{StaticResource PageHost}">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Floating panels" />
+            <TextBlock Style="{StaticResource PageDescription}" Text="Tool panels that float above the content of a window, like the inspector and the console of an editor: drag the title bar, resize at the edges and corners, minimize, maximize, pin on top and close. Panels stay inside their host, snap to its edges and to each other, come to the front when clicked, and the arrangement can be saved as text. They are not windows of their own (the DockingManager can float a pane into a real window)." />
+
+            <tessel:Card Header="FloatingPanelHost" Style="{StaticResource Section}">
+                <StackPanel>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button Margin="0,0,8,8" Click="OnShowInspector" Content="Inspector" />
+                        <Button Margin="0,0,8,8" Click="OnShowHierarchy" Content="Hierarchy" />
+                        <Button Margin="0,0,8,8" Click="OnShowConsole" Content="Console" />
+                        <Button Margin="0,0,8,8" Click="OnCascade" Content="Cascade" />
+                        <Button Margin="0,0,8,8" Click="OnTile" Content="Tile" />
+                        <Button Margin="0,0,8,8" Click="OnSaveLayout" Content="Save layout" />
+                        <Button Margin="0,0,8,8" Click="OnRestoreLayout" Content="Restore layout" />
+                        <tessel:ToggleSwitch x:Name="SnapSwitch" Margin="8,6,16,8" Content="Snap" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                        <tessel:ToggleSwitch x:Name="InsideSwitch" Margin="0,6,0,8" Content="Keep inside" IsChecked="True" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+                    </WrapPanel>
+                    <Border Height="540"
+                            BorderBrush="{DynamicResource Tessel.BorderBrush}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            CornerRadius="8">
+                        <tessel:FloatingPanelHost x:Name="Host" ClipToBounds="True">
+                            <Grid>
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#1C2336" />
+                                        <GradientStop Offset="1" Color="#33284F" />
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                                <TextBlock HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="26"
+                                           FontWeight="SemiBold"
+                                           Foreground="#44FFFFFF"
+                                           Text="Game viewport" />
+                            </Grid>
+
+                            <tessel:FloatingPanel x:Name="Inspector"
+                                                  Width="270"
+                                                  Height="300"
+                                                  X="24"
+                                                  Y="24"
+                                                  CanPin="True"
+                                                  Glyph="&#xE713;"
+                                                  Title="Inspector">
+                                <StackPanel>
+                                    <TextBox Margin="0,0,0,10" tessel:ControlHelper.Header="Name" Text="Player" />
+                                    <TextBlock Margin="0,0,0,2" Style="{StaticResource Tessel.Text.Caption}" Text="Scale" />
+                                    <Slider Margin="0,0,0,10" Maximum="4" Minimum="0.1" Value="1" />
+                                    <tessel:ToggleSwitch Margin="0,0,0,10" Content="Visible" IsChecked="True" />
+                                    <tessel:ToggleSwitch Content="Cast shadows" />
+                                </StackPanel>
+                            </tessel:FloatingPanel>
+
+                            <tessel:FloatingPanel x:Name="Hierarchy"
+                                                  Width="230"
+                                                  Height="260"
+                                                  X="560"
+                                                  Y="24"
+                                                  CanMaximize="True"
+                                                  Glyph="&#xE8FD;"
+                                                  Padding="4"
+                                                  Title="Hierarchy">
+                                <TreeView BorderThickness="0">
+                                    <TreeViewItem Header="Scene" IsExpanded="True">
+                                        <TreeViewItem Header="Player" />
+                                        <TreeViewItem Header="Camera" />
+                                        <TreeViewItem Header="Lights" IsExpanded="True">
+                                            <TreeViewItem Header="Sun" />
+                                            <TreeViewItem Header="Lamp" />
+                                        </TreeViewItem>
+                                        <TreeViewItem Header="Enemies">
+                                            <TreeViewItem Header="Slime" />
+                                            <TreeViewItem Header="Bat" />
+                                        </TreeViewItem>
+                                    </TreeViewItem>
+                                </TreeView>
+                            </tessel:FloatingPanel>
+
+                            <tessel:FloatingPanel x:Name="Console"
+                                                  Width="520"
+                                                  Height="170"
+                                                  X="150"
+                                                  Y="340"
+                                                  CanMaximize="True"
+                                                  Glyph="&#xE756;"
+                                                  Padding="0"
+                                                  Title="Console">
+                                <tessel:Terminal x:Name="ConsoleLog" BorderThickness="0" IsInputEnabled="False" />
+                            </tessel:FloatingPanel>
+                        </tessel:FloatingPanelHost>
+                    </Border>
+                    <TextBlock x:Name="Info" Margin="0,8,0,0" Style="{StaticResource Tessel.Text.Caption}" />
+                </StackPanel>
+            </tessel:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

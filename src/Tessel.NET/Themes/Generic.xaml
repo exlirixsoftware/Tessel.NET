@@ -25,7 +25,11 @@
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Code.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Terminal.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/CodeEditor.xaml" />
+        <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/VirtualKeyboard.xaml" />
+        <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/NodeEditor.xaml" />
+        <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/FloatingPanel.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Chart.xaml" />
+        <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Chat.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Media.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/Timeline.xaml" />
         <ResourceDictionary Source="/Tessel.NET;component/Themes/Custom/AnimationTimeline.xaml" />
